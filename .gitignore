@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Env / secrets
+config/.env
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Logs (optional - keep if you want)
+logs/*.log
+
+# Data inputs (optional - usually don't commit big raw files)
+bronze_inputs/*.csv
