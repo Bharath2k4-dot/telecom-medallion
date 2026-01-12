@@ -1,0 +1,9 @@
+           reason           | rejected_count 
+----------------------------+----------------
+ INVALID_PAYMENT_OR_FK      |            404
+ INVALID_USAGE_OR_FK        |            391
+ INVALID_SUBSCRIPTION_OR_FK |            301
+ INVALID_CUSTOMER_FIELDS    |            100
+ INVALID_PLAN_FIELDS        |            100
+(5 rows)
+

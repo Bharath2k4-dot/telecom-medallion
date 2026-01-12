@@ -1,0 +1,49 @@
+      run_id      |     step     |      dataset      | status  |                                                       message                                                        |         started_at         
+------------------+--------------+-------------------+---------+----------------------------------------------------------------------------------------------------------------------+----------------------------
+ 20260112T220253Z | build_silver | silver_layer      | success | rejected_rows_this_run=0; subscriptions=49699; payments=49596; plans=49900; customers=49900; usage_events=49609      | 2026-01-12 22:02:57.21152
+ 20260112T215717Z | build_silver | silver_layer      | success | rejected_rows_this_run=0; subscriptions=50000; payments=50000; plans=50000; customers=50000; usage_events=50000      | 2026-01-12 21:57:20.728079
+ 20260112T215344Z | build_silver | silver_layer      | failed  | (psycopg2.errors.UndefinedTable) relation "silver.customers" does not exist                                         +| 2026-01-12 21:53:48.266285
+                  |              |                   |         | LINE 2: ...            SELECT 'customers' t, count(*) c FROM silver.cus...                                          +| 
+                  |              |                   |         |                                                              ^                                                      +| 
+                  |              |                   |         |                                                                                                                     +| 
+                  |              |                   |         | [SQL:                                                                                                               +| 
+                  |              |                   |         |               SELECT 'customers' t, count(*) c FROM silver.customers                                                +| 
+                  |              |                   |         |               UNION ALL SELECT 'plans', count(*) FROM silver.plans                                                  +| 
+                  |              |                   |         |               UNION ALL SELECT 'subscriptions', count(*) FROM silver.subscriptions                                  +| 
+                  |              |                   |         |               UNION ALL SELECT 'usage_events', count(*) FROM silver.usage_events                                    +| 
+                  |              |                   |         |               UNION ALL SELECT 'payments', count(*) FROM silver.payments                                            +| 
+                  |              |                   |         |               UNION ALL SELECT 'rejected_rows_this_run', count(*) FROM audit.rejected_rows WHERE run_id = %(run_id)s+| 
+                  |              |                   |         |             ]                                                                                                       +| 
+                  |              |                   |         | [parameters: {'run_id': '20260112T215344Z'}]                                                                        +| 
+                  |              |                   |         | (Background on this error at: https://sqlalche.me/e/20/f405)                                                         | 
+ 20260112T215011Z | build_silver | silver_layer      | failed  | sqlalchemy.cyextension.immutabledict.immutabledict is not a sequence                                                 | 2026-01-12 21:50:11.405846
+ 20260112T214441Z | build_silver | silver_layer      | failed  | (sqlalchemy.exc.InvalidRequestError) A value is required for bind parameter 'run_id'                                +| 2026-01-12 21:44:41.859431
+                  |              |                   |         | [SQL: -- Silver build is idempotent: drop & recreate                                                                +| 
+                  |              |                   |         | CREATE SCHEMA IF NOT EXISTS silver;                                                                                 +| 
+                  |              |                   |         |                                                                                                                     +| 
+                  |              |                   |         | -- We'll use a variable-like approach by passing %(run_id)s from Python later.                                      +| 
+                  |              |                   |         | -- If you run manually in psql, replace '20260112T214441Z' with a string like 'manual_20260113'.                    +| 
+                  |              |                   |         |                                                                                                                     +| 
+                  |              |                   |         | -- 1) CUSTOMERS                                                                                                     +| 
+                  |              |                   |         | DROP TABLE IF EXISTS silver.customers;                                                                              +| 
+                  |              |                   |         | CREATE TABLE silver.customers AS                                                                                    +| 
+                  |              |                   |         | WITH base AS (                                                                                                      +| 
+                  |              |                   |         |   SELECT                                                                                                            +| 
+                  |              |                   |         |     trim(customer_id) AS customer_id,                                                                               +| 
+                  |              |                   |         |     NULLIF(trim(full_name), '') AS full_name,                                                                       +| 
+                  |              |                   |         |     lower(NULLIF(trim(email), '')) AS email,                                                                        +| 
+                  |              |                   |         |     regexp_replace(NULLIF(trim(phone), ''), '[^0-9]', '', 'g') AS phone,                                            +| 
+                  |              |                   |         |     initcap(NULLIF(trim(city), '')) AS city,                                                                        +| 
+                  |              |                   |         |     upper(NULLIF(trim(state), '')) AS state,                                                                        +| 
+                  |              |                   |         |     signup_date::date AS signup_date,                                                                               +| 
+                  |              |                   |         |     lower(NULLIF(trim(segment), '')) AS segment,                                                                    +| 
+                  |              |                   |         |     lower(NULLIF(trim(status), '')) AS status,                                                                      +| 
+                  |              |                   |         |     row_number() OVER (PARTITION BY trim(customer_id) ORDER BY signup_date DESC NULLS LAST) AS rn                   +| 
+                  |              |                   |         |   FROM bronz                                                                                                         | 
+ 20260112T204519Z | load_bronze  | payments_raw      | success |                                                                                                                      | 2026-01-12 20:45:51.862708
+ 20260112T204519Z | load_bronze  | usage_events_raw  | success |                                                                                                                      | 2026-01-12 20:45:43.59428
+ 20260112T204519Z | load_bronze  | subscriptions_raw | success |                                                                                                                      | 2026-01-12 20:45:36.571416
+ 20260112T204519Z | load_bronze  | plans_raw         | success |                                                                                                                      | 2026-01-12 20:45:27.688665
+ 20260112T204519Z | load_bronze  | customers_raw     | success |                                                                                                                      | 2026-01-12 20:45:19.335754
+(10 rows)
+
