@@ -1,0 +1,20 @@
+      check_name       | silver_value | gold_value | diff 
+-----------------------+--------------+------------+------
+ payments_total_billed |     51379081 |   51379081 |    0
+(1 row)
+
+     check_name      | silver_value | gold_value | diff 
+---------------------+--------------+------------+------
+ payments_total_paid |     39435561 |   39435561 |    0
+(1 row)
+
+     check_name     | silver_value | gold_value | diff 
+--------------------+--------------+------------+------
+ usage_total_charge |    347333.77 |  347333.77 | 0.00
+(1 row)
+
+    check_name     | silver_value | gold_value | diff 
+-------------------+--------------+------------+------
+ usage_total_units |     31885554 |   31885554 |    0
+(1 row)
+
